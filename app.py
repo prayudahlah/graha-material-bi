@@ -22,6 +22,13 @@ T.inject()
 MONTH_ID = {1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "Mei", 6: "Jun",
             7: "Jul", 8: "Agu", 9: "Sep", 10: "Okt", 11: "Nov", 12: "Des"}
 
+PRESET_DISPLAY = {
+    "2026 YTD (Jan-Okt)": "Jan-Okt 2026",
+    "2025 penuh (Jan-Des)": "2025",
+    "2024 penuh (Jan-Des)": "2024",
+    "Seluruh data": "Jan 2019-Okt 2026",
+}
+
 PROVINCE_VIEW = {
     "Semua region": dict(lataxis_range=[-11.5, 6.5], lonaxis_range=[94.0, 141.5]),
     "Jawa": dict(lataxis_range=[-9.2, -5.4], lonaxis_range=[105.0, 115.0]),
@@ -41,10 +48,8 @@ def nice_ticks(vmax: float, target: int = 4) -> list[float]:
 
 
 def period_name(label: str, start: pd.Timestamp, end: pd.Timestamp) -> str:
-    if label == "Seluruh data":
-        return "Jan 2019-Okt 2026"
-    if label != "Kustom (rentang bulan)":
-        return label
+    if label in PRESET_DISPLAY:
+        return PRESET_DISPLAY[label]
     if start.year == end.year:
         return f"{MONTH_ID[start.month]}-{MONTH_ID[end.month]} {start.year}"
     return f"{MONTH_ID[start.month]} {start.year}-{MONTH_ID[end.month]} {end.year}"
@@ -76,14 +81,20 @@ with st.sidebar:
     )
     st.markdown('<p class="side-label">Filter</p>', unsafe_allow_html=True)
 
-    period_label = "Jan-Okt 2026"
+    period_label = "2026 YTD (Jan-Okt)"
     custom_range = None
     if page == "Business Overview":
         period_label = st.selectbox(
             "Periode",
-            ["Jan-Okt 2026", "Jan-Okt 2025", "Jan-Okt 2024", "Seluruh data", "Kustom (rentang bulan)"],
+            [
+                "2026 YTD (Jan-Okt)",
+                "2025 penuh (Jan-Des)",
+                "2024 penuh (Jan-Des)",
+                "Seluruh data",
+                "Kustom (rentang bulan)",
+            ],
             index=0,
-            key="period_label",
+            key="period_preset",
         )
         if period_label == "Kustom (rentang bulan)":
             months = D.period_months()
@@ -127,7 +138,7 @@ prev_orders = D.orders_by_jenis_period(tx, prev_start, prev_end) if compare else
 # ---------------------------------------------------------------- header
 if page == "Business Overview":
     title = "Business Overview"
-    subtitle = f"Kondisi bisnis per 31 Oktober 2026, {period_display}"
+    subtitle = f"Kondisi bisnis {period_display}. Snapshot pelanggan 31 Oktober 2026."
 else:
     title = "Analytics & Insights"
     subtitle = "Penyebab churn dan perkiraan penjualan"
@@ -145,12 +156,13 @@ if page == "Business Overview":
     c1, c2, c3, c4, c5 = st.columns(5, gap="small")
 
     if compare:
-        compare_short = f"Jan-Okt {prev_year}"
-        if period_label == "Kustom (rentang bulan)":
-            if start.year == end.year:
-                compare_short = f"{MONTH_ID[start.month]}-{MONTH_ID[end.month]} {prev_year}"
+        if start.year == end.year:
+            if start.month == 1 and end.month == 12:
+                compare_short = str(prev_year)
             else:
-                compare_short = f"{MONTH_ID[start.month]} {prev_year}-{MONTH_ID[end.month]} {prev_year}"
+                compare_short = f"{MONTH_ID[start.month]}-{MONTH_ID[end.month]} {prev_year}"
+        else:
+            compare_short = f"{MONTH_ID[start.month]} {prev_year}-{MONTH_ID[end.month]} {prev_year}"
     else:
         compare_short = ""
 
@@ -259,11 +271,16 @@ if page == "Business Overview":
 
     with r1b:
         with st.container(border=True, key="panel_year"):
-            st.markdown(
-                T.chart_head("Omzet Jan-Okt per tahun"),
-                unsafe_allow_html=True,
-            )
-            yearly = D.revenue_jan_okt_per_year(tx)
+            if period_label == "Seluruh data":
+                year_title = "Omzet per tahun, 2026 YTD"
+            elif start.year == end.year and start.month == 1 and end.month == 12:
+                year_title = "Omzet per tahun"
+            elif start.year == end.year:
+                year_title = f"Omzet per tahun ({MONTH_ID[start.month]}-{MONTH_ID[end.month]})"
+            else:
+                year_title = "Omzet per tahun"
+            st.markdown(T.chart_head(year_title), unsafe_allow_html=True)
+            yearly = D.revenue_by_year_for_range(tx, start, end)
             yearly = yearly[yearly.index <= focus_year]
             if len(yearly) == 0:
                 st.info("Tidak ada transaksi pada kombinasi filter ini.")

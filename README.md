@@ -45,7 +45,8 @@ Aturan utama:
 - Omzet hanya status `Selesai`, memakai kolom `omzet`.
 - Pesanan memakai `nunique(nomor_pesanan)`.
 - 2026 hanya Januari sampai Oktober.
-- Semua bar tahun memakai Januari sampai Oktober agar setara.
+- Default 2026 YTD memakai Januari-Oktober. Filter 2025 penuh dan 2024 penuh memakai
+  Januari-Desember.
 - Churn rate adalah potret 31 Oktober 2026 dan tidak ikut filter periode.
 - Deret churn bulanan adalah churn kumulatif, bukan churn rate per bulan.
 - Tren churn dan forecast adalah tingkat perusahaan.
@@ -56,14 +57,15 @@ Aturan utama:
 Catatan integritas data:
 
 - Sebelum revisi, bar 2026 (10 bulan) dibandingkan dengan 2025 (12 bulan), sehingga
-  terlihat turun 24,5%. KPI memakai Jan-Okt 2025 dan menunjukkan -8,56%. Semua bar
-  sekarang memakai Jan-Okt.
+  terlihat turun 24,5%. KPI memakai Jan-Okt 2025 dan menunjukkan -8,56%. Default
+  2026 YTD sekarang memakai Jan-Okt, sedangkan filter 2025 dan 2024 penuh memakai
+  Jan-Des agar pilihan user tetap utuh.
 - Sebelum revisi, grafik churn berjudul "bulanan" padahal `n_churn` naik monoton dari
   1 ke 30 dan denominator 45 ke 100. Nilai akhir 30/100 sama dengan snapshot 30%.
 
 ## Halaman
 
-- **Business Overview**: lima KPI, section Penjualan (omzet bulanan vs tahun lalu, omzet Jan-Okt per tahun, choropleth provinsi dan provinsi teratas, distribusi nilai pesanan, perubahan pesanan per jenis), section Pelanggan (churn kumulatif, churn per jenis, kurva konsentrasi, pelanggan teratas).
+- **Business Overview**: lima KPI, section Penjualan (omzet bulanan, omzet per tahun mengikuti rentang, choropleth provinsi dan provinsi teratas, distribusi nilai pesanan, perubahan pesanan per jenis), section Pelanggan (churn kumulatif, churn per jenis, kurva konsentrasi, pelanggan teratas).
 - **Analytics & Insights**: tab Churn (churn rate, peta risiko, pita risiko, pemicu, per segmen, 20 pelanggan prioritas) dan tab Forecast (aktual vs ramalan, WAPE, tabel 6 bulan, pola musiman, skenario retensi).
 
 ## Tampilan

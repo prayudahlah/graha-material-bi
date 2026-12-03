@@ -62,7 +62,7 @@ Ambang status:
 1. Batang kiri: sidebar 252px, gelap, berisi logo, navigasi halaman, dan filter.
 2. Batang atas: judul halaman dan keterangan periode.
 3. Baris KPI: lima kartu seragam dan minimal.
-4. Section Penjualan: omzet bulanan vs tahun lalu, omzet Jan-Okt per tahun, peta provinsi
+4. Section Penjualan: omzet bulanan, omzet per tahun mengikuti rentang, peta provinsi
    dan provinsi teratas dalam satu kartu, distribusi nilai pesanan, perubahan pesanan
    per jenis.
 5. Section Pelanggan: churn kumulatif, churn per jenis, konsentrasi omzet, pelanggan
@@ -127,7 +127,7 @@ Data halaman 2 yang sudah tersedia: `churn_segment_risk.csv`, `churn_drivers.csv
 
 | Filter | Pilihan | Default | Berlaku |
 |---|---|---|---|
-| Periode | Jan-Okt 2026, Jan-Okt 2025, Jan-Okt 2024, seluruh data, kustom | Jan-Okt 2026 | KPI omzet, pesanan, AOV, keterlambatan; sorotan grafik bulanan |
+| Periode | 2026 YTD (Jan-Okt), 2025 penuh (Jan-Des), 2024 penuh (Jan-Des), seluruh data, kustom | 2026 YTD | KPI omzet, pesanan, AOV, keterlambatan; grafik bulanan; grafik tahunan; peta; Pareto |
 | Region | Semua, Jawa, Sumatera, Kalimantan, Sulawesi | Semua | KPI, grafik bulanan, tahunan, churn per jenis |
 | Jenis pelanggan | Semua, Toko Bangunan, Kontraktor, Korporat, Developer | Semua | KPI, grafik bulanan, tahunan; bukan churn per jenis |
 | Segmen | Semua, Bronze, Silver, Gold, Platinum | Semua | KPI, grafik bulanan, tahunan, churn per jenis |
@@ -161,15 +161,16 @@ Nilai default Jan-Okt 2026 tanpa filter:
 | Churn rate | 30,0%, 30 dari 100 | tetap, potret 31 Okt 2026 |
 | Terlambat >3 hari | 15,22% (175 dari 1.150 baris) | −1,41 poin vs 16,63%, membaik |
 
-Delta memakai pembanding "vs Jan-Okt 2025". Definisi periode pembanding ada di expander
-catatan.
+Delta memakai pembanding periode yang sama tahun sebelumnya. Untuk default 2026 YTD,
+pembandingnya Jan-Okt 2025. Untuk 2025 penuh, pembandingnya 2024 penuh. Untuk 2024
+penuh, pembandingnya 2023 penuh.
 
 ### 5.3 Grafik
 
 | Grafik | Data | Filter | Catatan visual |
 |---|---|---|---|
 | Omzet bulanan | Omzet Selesai per bulan | Periode, region, jenis, segmen | Satu garis biru pada rentang periode terpilih |
-| Omzet Jan-Okt per tahun | Omzet Selesai Jan-Okt | Region, jenis, segmen | Semua bar setara 10 bulan, tahun fokus biru, lainnya abu |
+| Omzet per tahun | Omzet Selesai per tahun pada bulan yang dipilih | Periode, region, jenis, segmen | Jan-Okt untuk 2026 YTD, Jan-Des untuk 2025/2024 penuh, tahun fokus biru |
 | Peta dan provinsi teratas | Omzet Selesai per provinsi | Periode, region, jenis, segmen | Satu kartu, ramp biru, provinsi tanpa data abu-abu, label `Rp658 juta` |
 | Distribusi nilai pesanan | Pesanan per rentang nilai | Periode, region, jenis, segmen | Bar periode ini biru, tahun lalu abu |
 | Perubahan pesanan per jenis | Pesanan unik per jenis | Periode, region, jenis, segmen | Bar penurunan merah, kenaikan biru, label jumlah dan persen |
@@ -311,7 +312,8 @@ Angka default yang harus tetap sama setelah perubahan:
 Temuan integritas data:
 
 - Bar tahun sebelumnya membandingkan 2026 Jan-Okt dengan 2025 setahun penuh. Angka itu
-  terlihat turun 24,5%, berbeda dari KPI -8,56%. Semua bar sekarang memakai Jan-Okt.
+  terlihat turun 24,5%, berbeda dari KPI -8,56%. Default 2026 YTD sekarang memakai Jan-Okt.
+  Filter 2025 penuh dan 2024 penuh tetap memakai Jan-Des agar pilihan user tidak terpotong.
 - Deret churn sebelumnya diberi judul "bulanan", padahal `n_churn` kumulatif dari 1 ke 30
   dan denominator 45 ke 100. Nilai akhir 30/100 sama dengan snapshot 30%.
 - Penurunan pesanan terkonsentrasi di Toko Bangunan: 257 ke 198, atau 59 dari 131 pesanan
@@ -321,7 +323,8 @@ Temuan integritas data:
 Uji filter yang sudah dilakukan:
 
 - Region Sulawesi: omzet Rp683,15 juta, 122 pesanan, snapshot 14 aktif 0 churn.
-- Periode Jan-Okt 2024: delta terhadap Jan-Okt 2023, snapshot tetap.
+- Periode 2025 penuh: delta terhadap 2024 penuh, grafik bulanan Jan-Des, snapshot tetap.
+- Periode 2024 penuh: delta terhadap 2023 penuh, grafik bulanan Jan-Des, snapshot tetap.
 - Seluruh data: omzet Rp38,41 miliar, tanpa delta.
 - Sumatera + Platinum: tidak ada transaksi, pesan kosong muncul, tidak error.
 
@@ -352,7 +355,8 @@ Catatan: kalau dashboard dimasukkan ke repo yang root-nya bukan folder ini, leta
 
 1. **Versi CSV vs dokumen repo.** Halaman 1 memakai CSV 23 November. Metrik model
    halaman 2 nanti juga harus dari CSV yang sama. Jangan mencampur angka 0,886 dan 0,878.
-2. **2026 parsial.** Semua label tahun 2026 diberi keterangan Jan-Okt.
+2. **2026 parsial.** Filter 2026 memakai label YTD (Jan-Okt). Filter 2025 dan 2024
+   memakai setahun penuh (Jan-Des), dan grafik tahunan mengikuti bulan yang dipilih.
 3. **Snapshot bukan periode.** Kartu churn memakai label "Churn rate" dengan potret
    31 Oktober 2026, dan tren churn diberi keterangan tingkat perusahaan.
 4. **Forecast tingkat perusahaan.** Jangan menawarkan filter region untuk forecast.

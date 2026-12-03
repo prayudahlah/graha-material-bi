@@ -29,9 +29,9 @@ PROVINCE_MAP = {
 }
 
 PERIOD_PRESETS = {
-    "Jan-Okt 2026": (pd.Timestamp("2026-01-01"), pd.Timestamp("2026-10-31")),
-    "Jan-Okt 2025": (pd.Timestamp("2025-01-01"), pd.Timestamp("2025-10-31")),
-    "Jan-Okt 2024": (pd.Timestamp("2024-01-01"), pd.Timestamp("2024-10-31")),
+    "2026 YTD (Jan-Okt)": (pd.Timestamp("2026-01-01"), pd.Timestamp("2026-10-31")),
+    "2025 penuh (Jan-Des)": (pd.Timestamp("2025-01-01"), pd.Timestamp("2025-12-31")),
+    "2024 penuh (Jan-Des)": (pd.Timestamp("2024-01-01"), pd.Timestamp("2024-12-31")),
     "Seluruh data": (pd.Timestamp("2019-01-01"), pd.Timestamp("2026-10-31")),
 }
 
@@ -178,6 +178,18 @@ def revenue_per_year(df: pd.DataFrame) -> pd.Series:
 def revenue_jan_okt_per_year(df: pd.DataFrame) -> pd.Series:
     s = df[df["status_pesanan"] == "Selesai"]
     s = s[s["tanggal_transaksi"].dt.month <= 10]
+    return s.groupby("tahun")["omzet"].sum() / 1e9
+
+
+def revenue_by_year_for_range(
+    df: pd.DataFrame,
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+) -> pd.Series:
+    s = df[df["status_pesanan"] == "Selesai"]
+    if start.year == end.year:
+        months = list(range(start.month, end.month + 1))
+        s = s[s["tanggal_transaksi"].dt.month.isin(months)]
     return s.groupby("tahun")["omzet"].sum() / 1e9
 
 
