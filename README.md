@@ -82,40 +82,33 @@ Catatan integritas data:
 
 ## Deploy
 
-Jadikan folder `dashboard/` sebagai root repo. File yang wajib ikut:
+Repo: https://github.com/prayudahlah/graha-material-bi (private).
+Branch: `main`. Main file: `app.py`.
 
-- `app.py`
-- `lib/`
-- `data/`, termasuk `data/geo/indonesia_provinsi.geojson`
-- `.streamlit/config.toml`
-- `requirements.txt`
-- `runtime.txt`
-- `README.md`
-- `BUILD_PLAN.md`
+Repo sudah berisi `app.py`, `lib/`, `data/` termasuk `data/geo/`, `.streamlit/config.toml`,
+`requirements.txt`, `runtime.txt`, `README.md`, `BUILD_PLAN.md`, dan screenshot.
 
 Jangan commit `.venv/`, `__pycache__/`, `*.pyc`, atau `.streamlit/secrets.toml`.
 
-Langkah push ke GitHub dari folder proyek:
+Untuk perubahan berikutnya:
 
 ```bash
 cd "/home/prayudahlah/Documents/College-Assignments/04. Semester 5/6. BI/Project/dashboard"
-git init -b main
 git add app.py lib data .streamlit requirements.txt runtime.txt README.md BUILD_PLAN.md .gitignore screenshots
-git commit -S -m "feat: dashboard BI Graha Material"
-gh repo create graha-material-bi --private --source=. --remote=origin --push
+git commit -S -m "feat: perbarui dashboard BI"
+git push
 ```
-
-Ganti `--private` menjadi `--public` bila repo ingin publik. Ganti `graha-material-bi`
-bila ingin nama lain.
 
 Langkah Streamlit Community Cloud:
 
 1. Buka https://share.streamlit.io dan login dengan GitHub.
-2. Pilih **New app**, lalu pilih repo, branch `main`, dan main file `app.py`.
-3. Python mengikuti `runtime.txt` (`python-3.13`). Jika platform belum mendukung 3.13,
+2. Pilih **New app**, lalu pilih repo `prayudahlah/graha-material-bi`, branch `main`,
+   dan main file `app.py`.
+3. Karena repo private, setujui akses GitHub yang diminta Streamlit Cloud.
+4. Python mengikuti `runtime.txt` (`python-3.13`). Jika platform belum mendukung 3.13,
    ubah isi `runtime.txt` menjadi `python-3.12` lalu push ulang.
-4. Deploy dan tunggu build selesai.
-5. Uji halaman 1, halaman 2, filter, peta, dan unduhan CSV.
+5. Deploy dan tunggu build selesai.
+6. Uji halaman 1, halaman 2, filter, peta, dan unduhan CSV.
 
 Tidak ada secret atau API key yang dibutuhkan. Ukuran data sekitar 4,2 MB, jauh di
 bawah batas GitHub dan Streamlit Cloud.
