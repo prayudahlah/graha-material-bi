@@ -1,0 +1,4 @@
+skenario,asumsi,pelanggan_berisiko,pelanggan_dipertahankan,omzet_rata_per_pelanggan_12_bulan,tambahan_omzet_12_bulan,total_dengan_skenario
+Pertahankan 10% pelanggan berisiko tinggi,pelanggan yang dipertahankan berbelanja seperti rata-rata pelanggan aktif,14,1,72159120.405,72159120.405,4727031831.390411
+Pertahankan 20% pelanggan berisiko tinggi,pelanggan yang dipertahankan berbelanja seperti rata-rata pelanggan aktif,14,3,72159120.405,216477361.215,4871350072.200412
+Pertahankan 30% pelanggan berisiko tinggi,pelanggan yang dipertahankan berbelanja seperti rata-rata pelanggan aktif,14,4,72159120.405,288636481.62,4943509192.605412
